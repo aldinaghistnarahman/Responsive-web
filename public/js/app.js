@@ -1,4 +1,4 @@
-import React, { useState } from 'https://esm.sh/react@18.3.1';
+import React, { useEffect, useState } from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
 
 const h = React.createElement;
@@ -159,6 +159,20 @@ function Dashboard({ data }) {
 }
 
 function StudentFields({ values, errors }) {
+    useEffect(() => {
+        const bio = window.jQuery('#bio');
+        bio.summernote({
+            height: 180,
+            toolbar: [
+                ['style', ['bold', 'italic', 'underline']],
+                ['para', ['ul', 'ol']],
+                ['insert', ['link']],
+            ],
+        });
+
+        return () => bio.summernote('destroy');
+    }, []);
+
     return h(React.Fragment, null,
         ['nama', 'nim', 'email'].map(name => {
             const labels = { nama: 'Nama lengkap', nim: 'NIM', email: 'Alamat email' };
@@ -174,7 +188,34 @@ function StudentFields({ values, errors }) {
                 }),
                 h(ErrorText, { errors, name })
             );
-        })
+        }),
+        h('div', { className: 'field' },
+            h('label', { htmlFor: 'bio' }, 'Bio Mahasiswa'),
+            h('textarea', {
+                id: 'bio',
+                name: 'bio',
+                rows: 4,
+                defaultValue: values.bio ?? '',
+                placeholder: 'Ceritakan sedikit tentang mahasiswa',
+            }),
+            h(ErrorText, { errors, name: 'bio' })
+        ),
+        h('div', { className: 'field' },
+            h('label', { htmlFor: 'foto' }, 'Foto Mahasiswa'),
+            values.fotoUrl ? h('img', {
+                className: 'photo-preview',
+                src: values.fotoUrl,
+                alt: `Foto ${values.nama}`,
+            }) : null,
+            h('input', {
+                id: 'foto',
+                name: 'foto',
+                type: 'file',
+                accept: 'image/jpeg,image/png',
+            }),
+            h('small', { className: 'field-hint' }, 'Format JPG atau PNG, maksimal 2 MB.'),
+            h(ErrorText, { errors, name: 'foto' })
+        )
     );
 }
 
@@ -190,7 +231,7 @@ function StudentIndex({ data }) {
         h('div', { className: 'content-grid' },
             h('section', { className: 'panel create-panel' },
                 h('div', { className: 'panel-heading' }, h('span', { className: 'panel-icon' }, '+'), h('div', null, h('h2', null, 'Tambah mahasiswa'), h('p', null, 'Lengkapi informasi di bawah ini.'))),
-                h('form', { action: '/mahasiswa', method: 'post', className: 'form-stack' },
+                h('form', { action: '/mahasiswa', method: 'post', encType: 'multipart/form-data', className: 'form-stack' },
                     csrf(data.csrfToken),
                     h(StudentFields, { values, errors: data.errors }),
                     h('button', { className: 'button button-primary full-button', type: 'submit' }, 'Simpan mahasiswa')
@@ -220,10 +261,14 @@ function StudentIndex({ data }) {
                 data.mahasiswa.length
                     ? h('div', { className: 'student-list' }, data.mahasiswa.map(mhs =>
                         h('article', { className: 'student-card', key: mhs.id },
-                            h('div', { className: 'student-avatar' }, mhs.nama.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()),
+                            h('div', { className: 'student-avatar' }, mhs.fotoUrl
+                                ? h('img', { className: 'student-avatar-image', src: mhs.fotoUrl, alt: `Foto ${mhs.nama}` })
+                                : mhs.nama.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+                            ),
                             h('div', { className: 'student-main' },
                                 h('h3', null, mhs.nama),
                                 h('p', { className: 'student-meta' }, mhs.nim || 'NIM belum diisi', h('span', null, '·'), mhs.email),
+                                mhs.bio ? h('p', { className: 'student-bio' }, mhs.bio) : null,
                                 h('div', { className: 'tag-list' },
                                     mhs.prestasis.length
                                         ? mhs.prestasis.map((name, index) => h('span', { className: 'achievement-tag', key: index }, '✦ ', name))
@@ -260,7 +305,7 @@ function StudentEdit({ data }) {
     return h(AppShell, { active: 'mahasiswa' },
         h(PageHeading, { eyebrow: 'DATA AKADEMIK', title: 'Edit mahasiswa', description: 'Perbarui informasi mahasiswa.' }),
         h('section', { className: 'panel form-panel' },
-            h('form', { action: `/mahasiswa/${data.mahasiswa.id}`, method: 'post', className: 'form-stack' },
+            h('form', { action: `/mahasiswa/${data.mahasiswa.id}`, method: 'post', encType: 'multipart/form-data', className: 'form-stack' },
                 csrf(data.csrfToken),
                 h('input', { type: 'hidden', name: '_method', value: 'PUT' }),
                 h(StudentFields, { values, errors: data.errors }),

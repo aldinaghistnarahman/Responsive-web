@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Mahasiswa extends Model
 {
     protected $table = 'mahasiswas';
-    protected $fillable = ['nim', 'nama', 'email'];
+    protected $fillable = ['nim', 'nama', 'email','bio', 'foto'];
     protected $hidden = ['password'];
 
     public function prestasis(): BelongsToMany
     {
         return $this->belongsToMany(Prestasi::class, 'mahasiswa_prestasi');
-    }
+    }  
 }

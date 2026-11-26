@@ -9,7 +9,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.min.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet"/>
-    
+    <link rel="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.css">
     <!-- PENTING: Skrip CDN resmi untuk meload semua class Tailwind langsung dari browser -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     
@@ -17,7 +17,11 @@
     <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
     <script src="https://cdn.datatables.net/3.1.3/js/dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+    <!-- SEBELUM </body> -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@@.9.1/dist/summernote-lite.min.js"></script>
 </head>
+
 
 <body class="bg-[#050212] text-white min-h-screen">
 

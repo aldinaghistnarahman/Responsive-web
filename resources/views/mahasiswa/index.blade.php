@@ -6,7 +6,7 @@
 <div class="min-h-screen text-slate-100 py-8 md:py-12" style="background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f0728 50%, #050212 100%);"> 
     <div class="container mx-auto px-4 max-w-7xl"> 
         <div class="mb-8 text-center md:text-left"> 
-            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-cyan-400">Data Mahasiswa Orbit HIMITSU</h1> 
+            <h1 class="text-2xl md:text-3xl font-extrab  tracking-tight text-cyan-400">Data Mahasiswa Orbit HIMITSU</h1> 
             <p class="text-xs md:text-sm text-slate-400 mt-1">Kelola data manifestasi bintang akademika secara real-time.</p> 
         </div> 
 
@@ -44,7 +44,7 @@
                                 <div class="text-rose-400 text-xs mt-1">⚠️ {{ $message }}</div> 
                             @enderror 
                         </div> 
-                        <button type="submit" class="w-full py-2.5 px-4 font-bold text-sm text-white rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition cursor-pointer">Simpan ke Galaksi</button> 
+                        <button type="submit" class="w-full py-2.5 px-4 font-bold text-sm text-white rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition cursor-pointer">Simpan ke Galaksi</button>                        
                     </form> 
                 </div> 
             </div> 
@@ -186,4 +186,5 @@
         });
     });
 </script>
+
 @endsection

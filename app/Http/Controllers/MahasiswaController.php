@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Mahasiswa;
 use App\Models\Prestasi;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class MahasiswaController extends Controller
 {
@@ -44,6 +47,8 @@ class MahasiswaController extends Controller
                     'nama' => $mhs->nama,
                     'nim' => $mhs->nim,
                     'email' => $mhs->email,
+                    'bio' => html_entity_decode(strip_tags($mhs->bio ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'fotoUrl' => $this->photoUrl($mhs->foto),
                     'prestasis' => $mhs->prestasis->pluck('nama_prestasi'),
                 ])->values(),
                 'pagination' => $this->pagination($mahasiswa),
@@ -60,7 +65,13 @@ class MahasiswaController extends Controller
             'nim' => ['required', 'numeric', 'unique:mahasiswas,nim'],
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:mahasiswas,email'],
+            'bio' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->storePhoto($request->file('foto'));
+        }
 
         Mahasiswa::create($data);
 
@@ -77,6 +88,8 @@ class MahasiswaController extends Controller
                     'nama' => $mahasiswa->nama,
                     'nim' => $mahasiswa->nim,
                     'email' => $mahasiswa->email,
+                    'bio' => $mahasiswa->bio,
+                    'fotoUrl' => $this->photoUrl($mahasiswa->foto),
                 ],
                 'old' => old(),
                 'errors' => session('errors')?->getBag('default')->messages() ?? [],
@@ -91,18 +104,58 @@ class MahasiswaController extends Controller
             'nim' => ['required', 'numeric', Rule::unique('mahasiswas', 'nim')->ignore($mahasiswa->id)],
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('mahasiswas', 'email')->ignore($mahasiswa->id)],
+            'bio' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
 
+        $fotoLama = $mahasiswa->foto;
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->storePhoto($request->file('foto'));
+        }
+
         $mahasiswa->update($data);
+        if (isset($data['foto']) && $fotoLama !== $data['foto']) {
+            $this->deletePhoto($fotoLama);
+        }
 
         return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil diperbarui.');
     }
 
     public function destroy(Mahasiswa $mahasiswa)
     {
+        $foto = $mahasiswa->foto;
         $mahasiswa->delete();
+        $this->deletePhoto($foto);
 
         return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil dihapus.');
+    }
+
+    private function storePhoto(UploadedFile $photo): string
+    {
+        $path = $photo->store('mahasiswa', 'public');
+        if ($path === false) {
+            throw new RuntimeException('Foto mahasiswa gagal disimpan.');
+        }
+
+        return $path;
+    }
+
+    private function deletePhoto(?string $path): void
+    {
+        if ($path && Storage::disk('public')->exists($path) && !Storage::disk('public')->delete($path)) {
+            throw new RuntimeException('Foto mahasiswa lama gagal dihapus.');
+        }
+    }
+
+    private function photoUrl(?string $path): ?string
+    {
+        if (!$path || !Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+
+        return '/storage/'.$encodedPath;
     }
 
     private function pagination($paginator): array
