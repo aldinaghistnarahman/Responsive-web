@@ -14,6 +14,7 @@ function ErrorText({ errors, name }) {
 
 function AppShell({ children, active }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains('dark'));
     const links = [
         ['dashboard', '/dashboard', 'Beranda'],
         ['mahasiswa', '/mahasiswa', 'Mahasiswa'],
@@ -41,6 +42,21 @@ function AppShell({ children, active }) {
                     'aria-current': active === key ? 'page' : undefined,
                     onClick: () => setMenuOpen(false),
                 }, label)),
+                h('button', {
+                    className: 'theme-toggle inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+                    type: 'button',
+                    'aria-label': darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap',
+                    'aria-pressed': darkMode,
+                    onClick: () => {
+                        const nextDarkMode = !darkMode;
+                        document.documentElement.classList.toggle('dark', nextDarkMode);
+                        localStorage.setItem('theme', nextDarkMode ? 'dark' : 'light');
+                        setDarkMode(nextDarkMode);
+                    },
+                },
+                    h('span', { 'aria-hidden': true }, darkMode ? '☀' : '☾'),
+                    darkMode ? 'Mode terang' : 'Mode gelap'
+                ),
                 h('form', { action: '/logout', method: 'post', className: 'logout-form' },
                     csrf(page.csrfToken),
                     h('button', { type: 'submit', className: 'logout-button' }, 'Keluar')
